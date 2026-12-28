@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-cyan-electric: #00E5FF;
+  --color-surface-canvas: #08090C;
+  --color-surface-card: #101319;
+  --color-surface-elevated: #171B24;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #08090C;
+    color: #F4F4F5;
+    color-scheme: dark;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08090C;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232834;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00E5FF;
+}
+
+@keyframes ambient-breathe {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(-50%, -50%, 0) scale(0.95);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate3d(-50%, -52%, 0) scale(1.06);
+  }
+}
+
+@keyframes tab-fade-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-ambient-glow {
+  animation: ambient-breathe 11s ease-in-out infinite alternate;
+}
+
+.animate-tab-enter {
+  animation: tab-fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
