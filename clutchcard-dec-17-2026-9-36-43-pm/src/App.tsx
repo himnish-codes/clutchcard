@@ -16,6 +16,7 @@ import { HomeHero } from './components/HomeHero';
 import { LeaderboardView } from './components/LeaderboardView';
 import { MatchModal } from './components/MatchModal';
 import { MvpCardPreview } from './components/MvpCardPreview';
+import { ProfileView } from './components/ProfileView';
 import { TournamentsListView } from './components/TournamentsListView';
 import { ActiveTab, BracketSize, MainNavTab, Match, Tournament } from './types';
 import { loadStoredState, saveStoredState } from './utils/storage';
@@ -302,14 +303,8 @@ export default function App() {
           />
         )}
 
-        {mainTab === 'profile' && (
-          <ComingSoonView
-            icon={User}
-            title="Player Profile"
-            headline="Coming in V2 — Sign in to track stats"
-            description="Sync your brackets across devices, showcase your tournament MVP cards, and track lifetime stats."
-          />
-        )}
+          {mainTab === 'profile' && <ProfileView />
+          }
         </div>
       </main>
 
