@@ -162,12 +162,18 @@ export default function App() {
     if (!activeTournament) return;
     const updated = updateMatchResult(activeTournament, matchId, payload);
     setTournaments((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+        if (userId) {
+      upsertCloudTournament(userId, updated);
+    }
   };
 
   const handleResetMatch = (matchId: string) => {
     if (!activeTournament) return;
     const updated = resetMatchResult(activeTournament, matchId);
     setTournaments((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+        if (userId) {
+      upsertCloudTournament(userId, updated);
+    }
   };
 
   const handleOpenCard = (matchId: string) => {
