@@ -19,7 +19,6 @@ import { MvpCardPreview } from './components/MvpCardPreview';
 import { ProfileView } from './components/ProfileView';
 import { TournamentsListView } from './components/TournamentsListView';
 import { ActiveTab, BracketSize, MainNavTab, Match, Tournament } from './types';
-import { loadStoredState, saveStoredState } from './utils/storage';
 import {
   createTournamentRecord,
   resetMatchResult,
