@@ -352,12 +352,12 @@ export default function App() {
           />
         )}
 
-          {mainTab === 'profile' && <ProfileView />
-          }
+          {mainTab === 'profile' && <ProfileView tournaments={tournaments} />}
         </div>
       </main>
 
       {/* Mobile Bottom Thumb-Zone Tab Bar (4 Tabs, <= 15% aggregate sticky height) */}
+
       <nav
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#0B0D12]/95 backdrop-blur-md border-t border-white/[0.08] grid grid-cols-4"
         aria-label="Mobile navigation"
