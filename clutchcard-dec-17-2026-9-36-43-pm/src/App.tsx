@@ -79,8 +79,11 @@ export default function App() {
 
 
   useEffect(() => {
-    saveStoredState({ tournaments, activeTournamentId });
-  }, [tournaments, activeTournamentId]);
+  saveStoredState({ tournaments, activeTournamentId });
+  if (userId) {
+    syncProfileCareerStats(userId, tournaments);
+  }
+}, [tournaments, activeTournamentId, userId]);
 
   const activeTournament =
     tournaments.find((t) => t.id === activeTournamentId) ?? tournaments[0] ?? null;
