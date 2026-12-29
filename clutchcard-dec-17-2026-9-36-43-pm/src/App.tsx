@@ -49,6 +49,34 @@ export default function App() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
   const [cardMatchId, setCardMatchId] = useState<string | null>(null);
+    const [userId, setUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      const uid = session?.user?.id ?? null;
+      setUserId(uid);
+      if (uid) {
+        syncTournamentsWithCloud(uid, tournaments).then((merged) => {
+          setTournaments(merged);
+        });
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const uid = session?.user?.id ?? null;
+      setUserId(uid);
+      if (uid) {
+        syncTournamentsWithCloud(uid, tournaments).then((merged) => {
+          setTournaments(merged);
+        });
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
 
   useEffect(() => {
     saveStoredState({ tournaments, activeTournamentId });
