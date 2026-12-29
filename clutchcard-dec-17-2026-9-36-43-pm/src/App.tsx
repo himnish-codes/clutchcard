@@ -122,6 +122,10 @@ export default function App() {
   }) => {
     const created = createTournamentRecord(payload);
     setTournaments((prev) => [created, ...prev]);
+        if (userId) {
+      upsertCloudTournament(userId, created);
+    }
+
     setActiveTournamentId(created.id);
     setCardMatchId(null);
     setWorkspaceTab('bracket');
