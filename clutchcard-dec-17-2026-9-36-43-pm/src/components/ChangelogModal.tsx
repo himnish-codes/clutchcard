@@ -21,6 +21,7 @@ const RELEASES = [
     tag: 'Latest',
     highlight: true,
     items: [
+      'This changelog page... ye no srsly, it came only with this update yk.',
       'Custom PFPs (photo upload + 6 built-in gaming presets) & editable gamer bios.',
       '12 Achievements with unlockable Titles & glowing Avatar Rings.',
       'Limited-time Season 0 Pioneer (OG Tester) badge & Genesis Holo ring.',
