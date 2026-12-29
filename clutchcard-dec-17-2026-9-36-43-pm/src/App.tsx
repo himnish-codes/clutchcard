@@ -1,3 +1,4 @@
+import { GlobalLeaderboardView } from './components/GlobalLeaderboardView';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
