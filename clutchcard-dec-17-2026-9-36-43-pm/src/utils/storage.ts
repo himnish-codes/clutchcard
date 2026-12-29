@@ -51,17 +51,17 @@ export async function upsertCloudTournament(
   userId: string,
   tournament: Tournament
 ): Promise<void> {
-  try {
-    await supabase.from('tournaments').upsert({
-      id: tournament.id,
-      user_id: userId,
-      name: tournament.name,
-      game: tournament.game,
-      data: tournament,
-      updated_at: new Date(tournament.updatedAt).toISOString(),
-    });
-  } catch {
-    // Fail silently if offline; local cache still holds the latest copy
+  const { error } = await supabase.from('tournaments').upsert({
+    id: tournament.id,
+    user_id: userId,
+    name: tournament.name,
+    game: tournament.game,
+    data: tournament,
+    updated_at: new Date(tournament.updatedAt || Date.now()).toISOString(),
+  });
+
+  if (error) {
+    console.error('Supabase upsert error:', error.message, error);
   }
 }
 
