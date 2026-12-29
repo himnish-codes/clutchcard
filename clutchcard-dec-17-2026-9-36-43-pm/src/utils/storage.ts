@@ -1,3 +1,4 @@
+import { supabase } from '../supabase';
 import { Tournament } from '../types';
 
 const STORAGE_KEY = 'clutchcard_v1_state';
@@ -43,5 +44,82 @@ export function saveStoredState(state: StoredState): void {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Ignore storage quota errors cleanly
+  }
+}
+
+export async function upsertCloudTournament(
+  userId: string,
+  tournament: Tournament
+): Promise<void> {
+  try {
+    await supabase.from('tournaments').upsert({
+      id: tournament.id,
+      user_id: userId,
+      name: tournament.name,
+      game: tournament.game,
+      data: tournament,
+      updated_at: new Date(tournament.updatedAt).toISOString(),
+    });
+  } catch {
+    // Fail silently if offline; local cache still holds the latest copy
+  }
+}
+
+export async function deleteCloudTournament(
+  userId: string,
+  tournamentId: string
+): Promise<void> {
+  try {
+    await supabase
+      .from('tournaments')
+      .delete()
+      .eq('id', tournamentId)
+      .eq('user_id', userId);
+  } catch {
+    // Fail silently if offline
+  }
+}
+
+export async function syncTournamentsWithCloud(
+  userId: string,
+  localTournaments: Tournament[]
+): Promise<Tournament[]> {
+  try {
+    const { data, error } = await supabase
+      .from('tournaments')
+      .select('data')
+      .eq('user_id', userId);
+
+    if (error || !data) {
+      return localTournaments;
+    }
+
+    const mergedMap = new Map<string, Tournament>();
+
+    for (const row of data) {
+      const cloudT = row.data as Tournament;
+      if (cloudT?.id) {
+        mergedMap.set(cloudT.id, cloudT);
+      }
+    }
+
+    const toUpload: Tournament[] = [];
+    for (const localT of localTournaments) {
+      const existing = mergedMap.get(localT.id);
+      if (!existing || localT.updatedAt > existing.updatedAt) {
+        mergedMap.set(localT.id, localT);
+        toUpload.push(localT);
+      }
+    }
+
+    for (const t of toUpload) {
+      await upsertCloudTournament(userId, t);
+    }
+
+    return Array.from(mergedMap.values()).sort(
+      (a, b) => b.updatedAt - a.updatedAt
+    );
+  } catch {
+    return localTournaments;
   }
 }
