@@ -134,6 +134,10 @@ export default function App() {
   };
 
   const handleDeleteTournament = (id: string) => {
+        if (userId) {
+      deleteCloudTournament(userId, id);
+    }
+
     setTournaments((prev) => {
       const remaining = prev.filter((t) => t.id !== id);
       if (activeTournamentId === id) {
