@@ -70,14 +70,14 @@ export async function deleteCloudTournament(
   userId: string,
   tournamentId: string
 ): Promise<void> {
-  try {
-    await supabase
-      .from('tournaments')
-      .delete()
-      .eq('id', tournamentId)
-      .eq('user_id', userId);
-  } catch {
-    // Fail silently if offline
+  const { error } = await supabase
+    .from('tournaments')
+    .delete()
+    .eq('id', tournamentId)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('Supabase delete error:', error.message, error);
   }
 }
 
