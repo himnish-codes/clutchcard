@@ -1,5 +1,6 @@
 import { supabase } from '../supabase';
 import { Tournament } from '../types';
+import { computeProgressionStats } from './progression';
 
 const STORAGE_KEY = 'clutchcard_v1_state';
 
@@ -122,4 +123,19 @@ export async function syncTournamentsWithCloud(
   } catch {
     return localTournaments;
   }
+}
+export async function syncProfileCareerStats(
+  userId: string,
+  allTournaments: Tournament[]
+): Promise<void> {
+  const stats = computeProgressionStats(allTournaments, undefined, null);
+  await supabase
+    .from('profiles')
+    .update({
+      tournaments_played: allTournaments.length,
+      tournaments_won: stats.tournamentsWon,
+      mvps_won: stats.mvpsWon,
+      ten_ratings: stats.tenRatingsCount,
+    })
+    .eq('id', userId);
 }
