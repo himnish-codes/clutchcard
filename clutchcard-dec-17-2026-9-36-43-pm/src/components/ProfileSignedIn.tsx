@@ -298,7 +298,7 @@ export function ProfileSignedIn({ session, tournaments }: ProfileSignedInProps) 
   const incomingRequests = friends.filter((f) => f.status === 'pending' && f.isIncoming);
   const acceptedFriends = friends.filter((f) => f.status === 'accepted');
 
-  return (
+    return (
     <div className="max-w-xl mx-auto space-y-5 pb-8">
       {/* Hero Banner */}
       <div className="p-5 sm:p-6 rounded-2xl bg-[#101319] border border-white/[0.08] space-y-4">
@@ -319,136 +319,207 @@ export function ProfileSignedIn({ session, tournaments }: ProfileSignedInProps) 
                     Inner Circle
                   </span>
                 )}
-{activeTitle}
+                <span className="px-2 py-0.5 rounded-md bg-[#00E5FF]/15 border border-[#00E5FF]/40 text-[#00E5FF] text-[10px] font-bold uppercase tracking-wider">
+                  {activeTitle}
+                </span>
+              </div>
 
-{displayName}
-{profile?.bio || 'No bio set yet — tap Customize below to rep your squad.'}
-<button
-type="button"
-onClick={() => supabase.auth.signOut()}
-className="min-h-[36px] px-3 rounded-xl bg-white/[0.04] hover:bg-red-500/15 text-zinc-400 hover:text-red-400 border border-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors"
->
+              <h2 className="text-xl font-bold text-white">{displayName}</h2>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                {profile?.bio || 'No bio set yet — tap Customize below to rep your squad.'}
+              </p>
+            </div>
+          </div>
 
-Sign Out
+          <button
+            type="button"
+            onClick={() => supabase.auth.signOut()}
+            className="min-h-[36px] px-3 rounded-xl bg-white/[0.04] hover:bg-red-500/15 text-zinc-400 hover:text-red-400 border border-white/[0.08] text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </div>
 
-{/* 4-Stat Career Strip */}
+        {/* 4-Stat Career Strip */}
+        <div className="grid grid-cols-4 gap-2 pt-3 border-t border-white/[0.06] text-center">
+          <div>
+            <p className="text-lg font-bold text-white">{tournaments.length}</p>
+            <p className="text-[11px] text-zinc-400">Tourneys</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold text-white">{stats.matchesScored}</p>
+            <p className="text-[11px] text-zinc-400">Scored</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold text-white">{stats.mvpsWon}</p>
+            <p className="text-[11px] text-zinc-400">MVPs</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold text-white">{stats.tenRatingsCount}</p>
+            <p className="text-[11px] text-zinc-400">10.0s</p>
+          </div>
+        </div>
+      </div>
 
-{tournaments.length}
-Tourneys
-{stats.matchesScored}
-Scored
-{stats.mvpsWon}
-MVPs
-{stats.tenRatingsCount}
-10.0s
-{/* Sub-Navigation Pills */}
+      {/* Sub-Navigation Pills */}
+      <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#101319] border border-white/[0.08]">
+        <button
+          type="button"
+          onClick={() => setSubTab('overview')}
+          className={`py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
+            subTab === 'overview'
+              ? 'bg-[#00E5FF] text-[#08090C]'
+              : 'text-zinc-400 hover:text-white'
+          }`}
+        >
+          Customize
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('achievements')}
+          className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+            subTab === 'achievements'
+              ? 'bg-[#00E5FF] text-[#08090C]'
+              : 'text-zinc-400 hover:text-white'
+          }`}
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Achievements</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('friends')}
+          className={`py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors relative ${
+            subTab === 'friends'
+              ? 'bg-[#00E5FF] text-[#08090C]'
+              : 'text-zinc-400 hover:text-white'
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span>Friends</span>
+          {incomingRequests.length > 0 && (
+            <span className="w-2 h-2 rounded-full bg-rose-500" />
+          )}
+        </button>
+      </div>
 
-<button
-type="button"
-onClick={() => setSubTab('overview')}
-className={py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${ subTab === 'overview' ? 'bg-[#00E5FF] text-[#08090C]' : 'text-zinc-400 hover:text-white' }}
->
-Customize
+      {/* SUB-TAB 1: CUSTOMIZE IDENTITY */}
+      {subTab === 'overview' && (
+        <div className="space-y-5">
+          <div className="p-5 rounded-2xl bg-[#101319] border border-white/[0.08] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">Player Identity</h3>
+              {!isEditing && (
+                <button
+                  type="button"
+                  onClick={() => setIsEditing(true)}
+                  className="text-xs font-semibold text-[#00E5FF] hover:underline"
+                >
+                  Edit Info
+                </button>
+              )}
+            </div>
 
-<button
-type="button"
-onClick={() => setSubTab('achievements')}
-className={py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${ subTab === 'achievements' ? 'bg-[#00E5FF] text-[#08090C]' : 'text-zinc-400 hover:text-white' }}
->
+            {isEditing ? (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Gamer Tag</label>
+                  <input
+                    type="text"
+                    maxLength={28}
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="w-full min-h-[40px] px-3 rounded-xl bg-[#08090C] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-[#00E5FF]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-zinc-400 mb-1">Bio (max 140 chars)</label>
+                  <textarea
+                    rows={2}
+                    maxLength={140}
+                    value={editBio}
+                    onChange={(e) => setEditBio(e.target.value)}
+                    placeholder="FC 26 grinder • Weekend tourney host..."
+                    className="w-full p-3 rounded-xl bg-[#08090C] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-[#00E5FF]"
+                  />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(false)}
+                    className="px-3.5 py-2 rounded-xl bg-white/[0.05] text-xs text-zinc-300"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingProfile}
+                    onClick={handleSaveProfileDetails}
+                    className="px-4 py-2 rounded-xl bg-[#00E5FF] text-[#08090C] font-bold text-xs"
+                  >
+                    {savingProfile ? 'Saving...' : 'Save Profile'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-zinc-400">
+                Signed in as <span className="text-zinc-200">{session.user.email}</span>
+              </p>
+            )}
+          </div>
 
-Achievements
+          {/* Avatar Presets & Custom Upload */}
+          <div className="p-5 rounded-2xl bg-[#101319] border border-white/[0.08] space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">Avatar & Presets</h3>
+              <label className="px-3 py-1.5 rounded-xl bg-[#00E5FF]/15 border border-[#00E5FF]/40 text-[#00E5FF] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:bg-[#00E5FF]/25 transition-colors">
+                <Camera className="w-3.5 h-3.5" />
+                <span>{uploadingAvatar ? 'Uploading...' : 'Upload Photo'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingAvatar}
+                  onChange={handleAvatarUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
 
-<button
-type="button"
-onClick={() => setSubTab('friends')}
-className={py-2 px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors relative ${ subTab === 'friends' ? 'bg-[#00E5FF] text-[#08090C]' : 'text-zinc-400 hover:text-white' }}
->
+            <div className="grid grid-cols-6 gap-2">
+              {DEFAULT_AVATAR_PRESETS.map((preset) => {
+                const isSelected = avatarUrl === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleEquipCosmetic({ avatar_url: preset.id })}
+                    title={preset.label}
+                    className={`aspect-square rounded-xl bg-gradient-to-br ${preset.bg} border flex items-center justify-center text-xl transition-all ${
+                      isSelected
+                        ? 'border-[#00E5FF] scale-105 shadow-[0_0_12px_rgba(0,229,255,0.35)]'
+                        : 'border-white/[0.08] opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    {preset.emoji}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-Friends
-{incomingRequests.length > 0 && (
-
-)}
-
-{/* SUB-TAB 1: CUSTOMIZE IDENTITY */}
-{subTab === 'overview' && (
-
-
-
-Player Identity
-{!isEditing && (
-<button
-type="button"
-onClick={() => setIsEditing(true)}
-className="text-xs font-semibold text-[#00E5FF] hover:underline"
->
-Edit Info
-
-)}
-{isEditing ? (
-
-Gamer Tag
-<input
-type="text"
-maxLength={28}
-value={editName}
-onChange={(e) => setEditName(e.target.value)}
-className="w-full min-h-[40px] px-3 rounded-xl bg-[#08090C] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-[#00E5FF]"
-/>
-
-Bio (max 140 chars)
-<textarea
-rows={2}
-maxLength={140}
-value={editBio}
-onChange={(e) => setEditBio(e.target.value)}
-placeholder="FC 26 grinder • Weekend tourney host..."
-className="w-full p-3 rounded-xl bg-[#08090C] border border-white/[0.1] text-sm text-white focus:outline-none focus:border-[#00E5FF]"
-/>
-
-
-<button
-type="button"
-onClick={() => setIsEditing(false)}
-className="px-3.5 py-2 rounded-xl bg-white/[0.05] text-xs text-zinc-300"
->
-Cancel
-
-
-{savingProfile ? 'Saving...' : 'Save Profile'}
-
-
-
-) : (
-Signed in as {session.user.email}
-)}
-{/* Avatar Presets & Upload */}
-
-
-Avatar & Presets
-{DEFAULT_AVATAR_PRESETS.map((preset) => {
-const isSelected = avatarUrl === preset.id;
-return (
-<button
-key={preset.id}
-type="button"
-onClick={() => handleEquipCosmetic({ avatar_url: preset.id })}
-title={preset.label}
-className={aspect-square rounded-xl bg-gradient-to-br ${preset.bg} border flex items-center justify-center text-xl transition-all ${ isSelected ? 'border-[#00E5FF] scale-105 shadow-[0_0_12px_rgba(0,229,255,0.35)]' : 'border-white/[0.08] opacity-80 hover:opacity-100' }}
->
-{preset.emoji}
+          {/* Avatar Rings */}
+          <div className="p-5 rounded-2xl bg-[#101319] border border-white/[0.08] space-y-3">
+            <h3 className="text-sm font-bold text-white">Avatar Rings</h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              {Object.values(AVATAR_RINGS).map((ring) => {
+                const unlocked = unlockedRings.has(ring.id);
+                const equipped = activeRing === ring.id;
+                return (
+                  <button
 
 );
-})}
-
-{/* Avatar Rings */}
-
-Avatar Rings
-
-{Object.values(AVATAR_RINGS).map((ring) => {
-const unlocked = unlockedRings.has(ring.id);
-const equipped = activeRing === ring.id;
-return (
-<button
+}
 key={ring.id}
 type="button"
 disabled={!unlocked}
@@ -570,7 +641,11 @@ Friend Requests ({incomingRequests.length})
 {incomingRequests.map((req) => (
 
 
-{renderAvatar(req.otherUser.avatar_url, req.otherUser.active_ring, 'w-9 h-9')}
+{renderAvatar(
+req.otherUser.avatar_url,
+req.otherUser.active_ring,
+'w-9 h-9'
+)}
 {req.otherUser.username || 'Player'}
 {req.otherUser.active_title || 'Rookie Contender'}
 <button
@@ -601,7 +676,11 @@ Search a gamer tag above to add your squad!
 ) : (
 acceptedFriends.map((f) => (
 
-{renderAvatar(f.otherUser.avatar_url, f.otherUser.active_ring, 'w-10 h-10')}
+{renderAvatar(
+f.otherUser.avatar_url,
+f.otherUser.active_ring,
+'w-10 h-10'
+)}
 {f.otherUser.username || 'Clutch Player'}
 {f.otherUser.active_title || 'Rookie Contender'}
 ))
