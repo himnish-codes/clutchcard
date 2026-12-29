@@ -30,6 +30,7 @@ import {
   deleteCloudTournament,
   loadStoredState,
   saveStoredState,
+  syncProfileCareerStats,
   syncTournamentsWithCloud,
   upsertCloudTournament,
 } from './utils/storage';
