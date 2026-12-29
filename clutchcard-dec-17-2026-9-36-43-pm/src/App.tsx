@@ -25,6 +25,14 @@ import {
   resetMatchResult,
   updateMatchResult,
 } from './utils/tournament';
+import { supabase } from './supabase';
+import {
+  deleteCloudTournament,
+  loadStoredState,
+  saveStoredState,
+  syncTournamentsWithCloud,
+  upsertCloudTournament,
+} from './utils/storage';
 
 export default function App() {
   const [initialState] = useState(() => loadStoredState());
