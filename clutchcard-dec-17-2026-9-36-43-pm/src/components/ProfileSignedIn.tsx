@@ -267,12 +267,12 @@ export function ProfileSignedIn({
 
       {subTab === 'friends' && (
         <ProfileFriendsTab
-userId={session.user.id}
-friends={friends}
-onRefresh={loadAll}
-renderAvatar={renderAvatar}
-/>
-)}
-
-);
+          userId={session.user.id}
+          friends={friends}
+          onRefresh={loadAll}
+          renderAvatar={renderAvatar}
+        />
+      )}
+    </div>
+  );
 }
