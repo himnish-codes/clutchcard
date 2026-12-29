@@ -1,3 +1,4 @@
+import { ChangelogModal } from './components/ChangelogModal';
 import { GlobalLeaderboardView } from './components/GlobalLeaderboardView';
 import { useEffect, useState } from 'react';
 import {
@@ -47,7 +48,8 @@ export default function App() {
   const [isBracketWorkspaceOpen, setIsBracketWorkspaceOpen] = useState(false);
   const [workspaceTab, setWorkspaceTab] = useState<ActiveTab>('bracket');
 
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false); 
+  const [isChangelogOpen, setIsChangelogOpen] = useState(false);
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null);
   const [cardMatchId, setCardMatchId] = useState<string | null>(null);
     const [userId, setUserId] = useState<string | null>(null);
@@ -198,14 +200,24 @@ export default function App() {
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <header className="sticky top-0 z-30 h-14 md:h-16 bg-[#08090C]/90 backdrop-blur-md border-b border-white/[0.08]">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => handleNavigateMain('home')}
-            className="font-display text-2xl font-extrabold tracking-wider text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00E5FF]"
-          >
-            CLUTCH<span className="text-[#00E5FF]">CARD</span>
-          </button>
+                 {/* Zone 1: Single-line Brand Wordmark + Version Pill */}
+       <div className="flex items-center gap-2.5 shrink-0">
+         <button
+           type="button"
+           onClick={() => handleNavigateMain('home')}
+           className="font-display text-2xl font-extrabold tracking-wider text-white whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#00E5FF]"
+         >
+           CLUTCH<span className="text-[#00E5FF]">CARD</span>
+         </button>
+         <button
+           type="button"
+           onClick={() => setIsChangelogOpen(true)}
+           title="View Changelog"
+           className="px-2 py-0.5 rounded-md bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 border border-[#00E5FF]/35 text-[#00E5FF] text-[10px] font-bold tracking-wider uppercase transition-colors"
+         >
+           v2.2
+         </button>
+       </div>
 
           {/* Zone 2: Clean 4-Tab Nav Links (Desktop) */}
           <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
@@ -384,6 +396,11 @@ export default function App() {
         onClose={() => setIsCreateOpen(false)}
         onCreate={handleCreateTournament}
       />
+
+         <ChangelogModal
+     isOpen={isChangelogOpen}
+     onClose={() => setIsChangelogOpen(false)}
+   />
 
       <MatchModal
         match={editingMatch}
