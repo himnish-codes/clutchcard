@@ -347,15 +347,8 @@ export default function App() {
           </div>
         )}
 
-        {mainTab === 'leaderboard' && (
-          <ComingSoonView
-            icon={BarChart3}
-            title="Global Leaderboard"
-            headline="Coming in V2"
-            description="Cross-tournament player rankings, seasonal MVP ladders, and verified match ratings are coming in V2."
-          />
-        )}
-
+       {mainTab === 'leaderboard' && <GlobalLeaderboardView />}
+          
           {mainTab === 'profile' && <ProfileView tournaments={tournaments} />}
         </div>
       </main>
