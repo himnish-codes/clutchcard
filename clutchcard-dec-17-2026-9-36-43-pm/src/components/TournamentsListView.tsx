@@ -1,21 +1,27 @@
 import React, { useState } from 'react';
-import { ChevronRight, Plus, Trash2, Trophy } from 'lucide-react';
+import { ChevronRight, Globe, Plus, Trash2, Trophy } from 'lucide-react';
 import { Tournament } from '../types';
+import { PublicLobbiesView } from './PublicLobbiesView';
 
 interface TournamentsListViewProps {
   tournaments: Tournament[];
+  currentUserId?: string | null;
   onOpenTournament: (id: string) => void;
   onDeleteTournament: (id: string) => void;
   onCreateTournament: () => void;
+  onJoinedPublicTournament?: (tournament: Tournament) => void;
 }
 
 export const TournamentsListView: React.FC<TournamentsListViewProps> = ({
   tournaments,
+  currentUserId = null,
   onOpenTournament,
   onDeleteTournament,
   onCreateTournament,
+  onJoinedPublicTournament,
 }) => {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [listMode, setListMode] = useState<'mine' | 'public'>('mine');
 
   return (
     <section className="space-y-6">
@@ -25,11 +31,40 @@ export const TournamentsListView: React.FC<TournamentsListViewProps> = ({
             Tournaments
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
-            Open a saved bracket to score matches and export MVP cards.
+            {listMode === 'mine'
+              ? 'Open a saved bracket to score matches and export MVP cards.'
+              : 'Browse public online lobbies, search by Join Code, and claim an open slot.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {/* My Brackets vs Open Lobbies Switcher */}
+          <div className="flex p-1 rounded-xl bg-[#101319] border border-white/[0.08]">
+            <button
+              type="button"
+              onClick={() => setListMode('mine')}
+              className={
+                'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ' +
+                (listMode === 'mine' ? 'bg-[#00E5FF] text-[#08090C]' : 'text-zinc-400 hover:text-white')
+              }
+            >
+              My Brackets
+            </button>
+            <button
+              type="button"
+              onClick={() => setListMode('public')}
+              className={
+                'px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ' +
+                (listMode === 'public'
+                  ? 'bg-[#00E5FF] text-[#08090C]'
+                  : 'text-zinc-400 hover:text-white')
+              }
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Open Lobbies</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onCreateTournament}
@@ -41,7 +76,14 @@ export const TournamentsListView: React.FC<TournamentsListViewProps> = ({
         </div>
       </div>
 
-      {tournaments.length === 0 ? (
+      {listMode === 'public' ? (
+        <PublicLobbiesView
+          currentUserId={currentUserId}
+          onJoinedTournament={(joined) => {
+            if (onJoinedPublicTournament) onJoinedPublicTournament(joined);
+          }}
+        />
+      ) : tournaments.length === 0 ? (
         <div className="py-16 px-6 text-center rounded-2xl bg-[#101319] border border-white/[0.08]">
           <div className="w-12 h-12 rounded-2xl bg-[#00E5FF]/10 border border-[#00E5FF]/25 text-[#00E5FF] flex items-center justify-center mx-auto mb-4">
             <Trophy className="w-6 h-6" />
@@ -81,6 +123,7 @@ export const TournamentsListView: React.FC<TournamentsListViewProps> = ({
                   <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
                     <span className="font-semibold text-[#00E5FF] truncate">{trn.game}</span>
                     <span className="font-mono tabular-nums shrink-0">
+                      {trn.lobbyCode ? trn.lobbyCode + ' · ' : ''}
                       {completedMatches}/{totalMatches} Matches
                     </span>
                   </div>
@@ -126,7 +169,7 @@ export const TournamentsListView: React.FC<TournamentsListViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(trn.id)}
-                      aria-label={`Delete ${trn.name}`}
+                      aria-label={'Delete ' + trn.name}
                       className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
