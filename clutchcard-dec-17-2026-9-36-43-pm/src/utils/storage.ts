@@ -57,6 +57,9 @@ export async function upsertCloudTournament(
     user_id: userId,
     name: tournament.name,
     game: tournament.game,
+    is_public: Boolean(tournament.isPublic),
+    lobby_code: tournament.lobbyCode ?? null,
+    host_name: tournament.hostName ?? null,
     data: tournament,
     updated_at: new Date(tournament.updatedAt || Date.now()).toISOString(),
   });
