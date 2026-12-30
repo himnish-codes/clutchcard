@@ -156,7 +156,6 @@ export const CreateTournamentModal: React.FC<CreateTournamentModalProps> = ({
     });
     onClose();
   };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
@@ -196,7 +195,7 @@ export const CreateTournamentModal: React.FC<CreateTournamentModalProps> = ({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
-          {/* Lobby Visibility Toggle (v2.3 Online Matchmaking) */}
+          {/* Lobby Visibility Toggle */}
           <div className="p-3.5 rounded-2xl bg-[#08090C] border border-white/[0.08] space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
@@ -243,13 +242,12 @@ export const CreateTournamentModal: React.FC<CreateTournamentModalProps> = ({
                   type="text"
                   value={contactLink}
                   onChange={(e) => setContactLink(e.target.value)}
-                  placeholder="Optional Discord invite, WhatsApp link, or @IG handle for players"
+                  placeholder="Optional Discord invite, WhatsApp link, or @IG handle"
                   className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#101319] border border-white/10 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#00E5FF]"
                 />
               </div>
             )}
           </div>
-
           {/* Tournament Name */}
           <div>
             <label htmlFor="trn-name" className="block text-xs font-medium text-zinc-300 mb-2">
@@ -285,148 +283,185 @@ export const CreateTournamentModal: React.FC<CreateTournamentModalProps> = ({
                 placeholder="e.g. BGMI, Valorant, FC, Cricket"
                 className="w-full h-11 px-3.5 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF] transition-colors"
               />
-{GAME_PRESETS.map((preset) => (
-<button
-key={preset.game}
-type="button"
-onClick={() => handleSelectPreset(preset)}
-className={
-'px-2.5 py-1 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 ' +
-(game === preset.game
-? 'bg-[#00E5FF]/15 border-[#00E5FF]/50 text-[#00E5FF]'
-: 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-zinc-200')
-}
->
-{preset.game}
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {GAME_PRESETS.map((preset) => (
+                  <button
+                    key={preset.game}
+                    type="button"
+                    onClick={() => handleSelectPreset(preset)}
+                    className={
+                      'px-2.5 py-1 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 ' +
+                      (game === preset.game
+                        ? 'bg-[#00E5FF]/15 border-[#00E5FF]/50 text-[#00E5FF]'
+                        : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-zinc-200')
+                    }
+                  >
+                    {preset.game}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-))}
+            <div>
+              <label htmlFor="trn-stat" className="block text-xs font-medium text-zinc-300 mb-2">
+                Custom MVP Stat Label
+              </label>
+              <input
+                id="trn-stat"
+                type="text"
+                value={statLabel}
+                onChange={(e) => {
+                  setStatLabel(e.target.value);
+                  setError('');
+                }}
+                placeholder="e.g. Kills, Goals, Runs, Points"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF] transition-colors"
+              />
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {['Kills', 'Goals', 'Runs', 'Points', 'Assists'].map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setStatLabel(label)}
+                    className={
+                      'px-2.5 py-1 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 ' +
+                      (statLabel === label
+                        ? 'bg-[#00E5FF]/15 border-[#00E5FF]/50 text-[#00E5FF]'
+                        : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-zinc-200')
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
 
-Custom MVP Stat Label
-<input
-id="trn-stat"
-type="text"
-value={statLabel}
-onChange={(e) => {
-setStatLabel(e.target.value);
-setError('');
-}}
-placeholder="e.g. Kills, Goals, Runs, Points"
-className="w-full h-11 px-3.5 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF] transition-colors"
-/>
+          {/* Bracket Size */}
+          <div>
+            <span className="block text-xs font-medium text-zinc-300 mb-2">
+              Bracket Size (Single Elimination)
+            </span>
+            <div className="grid grid-cols-3 gap-2 p-1 rounded-xl bg-[#08090C] border border-white/[0.08]">
+              {([4, 8, 16] as BracketSize[]).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setSize(option)}
+                  className={
+                    'min-h-[44px] rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ' +
+                    (size === option ? 'bg-[#00E5FF] text-[#08090C]' : 'text-zinc-400 hover:text-white')
+                  }
+                >
+                  {option} Entrants
+                </button>
+              ))}
+            </div>
+          </div>
+                    {/* Players / Teams Roster */}
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-medium text-zinc-300">
+                {isPublic
+                  ? 'Pre-fill Host/Friends (Leave blank for OPEN SLOTS)'
+                  : 'Players or Teams (' + size + ' Seeds)'}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPasteMode((v) => !v)}
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors whitespace-nowrap"
+                >
+                  {pasteMode ? 'Manual Inputs' : 'Paste List'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShuffle}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors whitespace-nowrap"
+                >
+                  <Shuffle className="w-3.5 h-3.5" />
+                  Shuffle
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAutoFill}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#00E5FF]/30 text-[#00E5FF] hover:bg-[#00E5FF]/10 transition-colors whitespace-nowrap"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Fill Sample
+                </button>
+              </div>
+            </div>
 
-{['Kills', 'Goals', 'Runs', 'Points', 'Assists'].map((label) => (
-<button
-key={label}
-type="button"
-onClick={() => setStatLabel(label)}
-className={
-'px-2.5 py-1 text-xs rounded-lg border transition-colors whitespace-nowrap shrink-0 ' +
-(statLabel === label
-? 'bg-[#00E5FF]/15 border-[#00E5FF]/50 text-[#00E5FF]'
-: 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-zinc-200')
-}
->
-{label}
+            {pasteMode ? (
+              <div className="space-y-3">
+                <textarea
+                  rows={5}
+                  value={pasteText}
+                  onChange={(e) => setPasteText(e.target.value)}
+                  placeholder={'Paste up to ' + size + ' names (one per line or comma-separated)'}
+                  className="w-full p-3.5 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF]"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPaste}
+                  className="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-white hover:bg-white/15 transition-colors"
+                >
+                  Apply Names
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {Array.from({ length: size }, (_, idx) => (
+                  <div key={idx} className="relative flex items-center">
+                    <span className="absolute left-3 font-mono text-xs text-zinc-500 tabular-nums select-none">
+                      #{idx + 1}
+                    </span>
+                    <input
+                      type="text"
+                      value={participants[idx] ?? ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setParticipants((prev) => {
+                          const next = [...prev];
+                          next[idx] = val;
+                          return next;
+                        });
+                      }}
+                      placeholder={isPublic ? 'OPEN SLOT (Joinable online)' : 'Seed ' + (idx + 1) + ' name'}
+                      className="w-full h-11 pl-10 pr-3 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF] transition-colors"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-))}
+          {error && (
+            <p className="text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2.5">
+              {error}
+            </p>
+          )}
+        </form>
 
-
-{/* Bracket Size */}
-
-
-Bracket Size (Single Elimination)
-
-
-{([4, 8, 16] as BracketSize[]).map((option) => (
-<button
-key={option}
-type="button"
-onClick={() => setSize(option)}
-className={
-'min-h-[44px] rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ' +
-(size === option ? 'bg-[#00E5FF] text-[#08090C]' : 'text-zinc-400 hover:text-white')
-}
->
-{option} Entrants
-
-))}
-
-{/* Players / Teams Roster */}
-
-
-
-{isPublic
-? 'Pre-fill Host/Friends (Leave blank for OPEN SLOTS)'
-: 'Players or Teams (' + size + ' Seeds)'}
-
-
-<button
-type="button"
-onClick={() => setPasteMode((v) => !v)}
-className="px-3 py-1.5 text-xs font-medium rounded-lg border border-white/10 text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors whitespace-nowrap"
->
-{pasteMode ? 'Manual Inputs' : 'Paste List'}
-
-
-
-Shuffle
-
-
-
-Fill Sample
-
-
-{pasteMode ? (
-
-<textarea
-rows={5}
-value={pasteText}
-onChange={(e) => setPasteText(e.target.value)}
-placeholder={'Paste up to ' + size + ' names (one per line or comma-separated)'}
-className="w-full p-3.5 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF]"
-/>
-
-Apply Names
-
-
-) : (
-
-{Array.from({ length: size }, (_, idx) => (
-
-
-#{idx + 1}
-
-<input
-type="text"
-value={participants[idx] ?? ''}
-onChange={(e) => {
-const val = e.target.value;
-setParticipants((prev) => {
-const next = [...prev];
-next[idx] = val;
-return next;
-});
-}}
-placeholder={isPublic ? 'OPEN SLOT (Joinable online)' : 'Seed ' + (idx + 1) + ' name'}
-className="w-full h-11 pl-10 pr-3 rounded-xl bg-[#08090C] border border-white/10 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#00E5FF] transition-colors"
-/>
-
-))}
-
-)}
-{error && (
-{error}
-)}
-{/* Sticky Footer Actions */}
-
-
-Cancel
-
-
-Generate Bracket
-
-
-
-
-);
+        {/* Sticky Footer Actions */}
+        <div className="flex items-center justify-end gap-3 px-5 sm:px-6 py-4 border-t border-white/[0.08] bg-[#101319] shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-[44px] px-5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            className="min-h-[44px] px-6 rounded-xl bg-[#00E5FF] text-[#08090C] text-sm font-bold hover:bg-[#33ECFF] active:scale-[0.98] transition-all whitespace-nowrap"
+          >
+            Generate Bracket
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 };
