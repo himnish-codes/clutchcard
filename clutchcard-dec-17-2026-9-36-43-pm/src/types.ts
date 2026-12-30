@@ -4,6 +4,7 @@ export interface Participant {
   id: string;
   name: string;
   seed: number;
+  userId?: string;
 }
 
 export interface Match {
@@ -31,6 +32,10 @@ export interface Tournament {
   matches: Match[];
   createdAt: number;
   updatedAt: number;
+  isPublic?: boolean;
+  lobbyCode?: string;
+  hostName?: string;
+  hostUserId?: string;
 }
 
 export interface LeaderboardEntry {
