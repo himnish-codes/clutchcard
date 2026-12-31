@@ -131,7 +131,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   {
     id: 'arena_challenger',
     title: 'Arena Challenger',
-    criteria: 'Join your 1st online tournament (Unlocks in v2.3)',
+    criteria: 'Join your 1st online tournament',
     rewardTitle: 'Contender',
     isUnlocked: (s) => s.vipRole === 'owner' || s.tournamentsJoined >= 1,
   },
@@ -228,12 +228,16 @@ export function computeProgressionStats(
     }
   }
 
+  const tournamentsJoined = tournaments.filter(
+    (t) => t.isPublic && t.participants.some((p) => Boolean(p.userId))
+  ).length;
+
   const signupTime = userCreatedAt ? new Date(userCreatedAt).getTime() : Date.now();
   const v23Cutoff = new Date('2027-01-01T00:00:00Z').getTime();
 
   return {
     tournamentsCreated: tournaments.length,
-    tournamentsJoined: 0,
+    tournamentsJoined,
     matchesScored,
     tournamentsWon,
     mvpsWon,
