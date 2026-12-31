@@ -120,20 +120,55 @@ export default function App() {
     setIsBracketWorkspaceOpen(true);
   };
 
-  const handleCreateTournament = (payload: {
+    const handleCreateTournament = async (payload: {
     name: string;
     game: string;
     statLabel: string;
     size: BracketSize;
     participantNames: string[];
+    isPublic?: boolean;
+    lobbyCode?: string;
+    contactLink?: string;
   }) => {
-    const created = createTournamentRecord(payload);
+    const base = createTournamentRecord(payload);
+    let hostName: string | undefined;
+
+    if (userId && payload.isPublic) {
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', userId)
+        .single();
+      hostName = prof?.username || 'Clutch Host';
+    }
+
+    const created: Tournament & { contactLink?: string } = {
+      ...base,
+      isPublic: payload.isPublic,
+      lobbyCode: payload.lobbyCode,
+      hostUserId: userId ?? undefined,
+      hostName,
+      contactLink: payload.contactLink,
+    };
+
     setTournaments((prev) => [created, ...prev]);
-        if (userId) {
+    if (userId) {
       upsertCloudTournament(userId, created);
     }
 
     setActiveTournamentId(created.id);
+    setCardMatchId(null);
+    setWorkspaceTab('bracket');
+    setMainTab('tournaments');
+    setIsBracketWorkspaceOpen(true);
+  };
+
+  const handleJoinedPublicTournament = (joined: Tournament) => {
+    setTournaments((prev) => {
+      const exists = prev.some((t) => t.id === joined.id);
+      return exists ? prev.map((t) => (t.id === joined.id ? joined : t)) : [joined, ...prev];
+    });
+    setActiveTournamentId(joined.id);
     setCardMatchId(null);
     setWorkspaceTab('bracket');
     setMainTab('tournaments');
@@ -197,28 +232,47 @@ export default function App() {
   ];
 
   return (
+<LaunchCountdown>
     <div className="min-h-screen bg-[#08090C] text-zinc-100 flex flex-col pb-20 md:pb-0">
       {/* Top Navigation Bar (Strict 3-Zone Contract) */}
       <header className="sticky top-0 z-30 h-14 md:h-16 bg-[#08090C]/90 backdrop-blur-md border-b border-white/[0.08]">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
-                 {/* Zone 1: Single-line Brand Wordmark + Version Pill */}
-       <div className="flex items-center gap-2.5 shrink-0">
-         <button
-           type="button"
-           onClick={() => handleNavigateMain('home')}
-           className="font-display text-2xl font-extrabold tracking-wider text-white whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#00E5FF]"
-         >
-           CLUTCH<span className="text-[#00E5FF]">CARD</span>
-         </button>
-         <button
-           type="button"
-           onClick={() => setIsChangelogOpen(true)}
-           title="View Changelog"
-           className="px-2 py-0.5 rounded-md bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 border border-[#00E5FF]/35 text-[#00E5FF] text-[10px] font-bold tracking-wider uppercase transition-colors"
-         >
-           v2.2
-         </button>
-       </div>
+      
+        {/* Zone 1: Single-line Brand Wordmark + Version Pill (+ Jan 1 Sparks) */}
+          <div className="relative flex items-center gap-2.5 shrink-0">
+            {(() => {
+              const now = Date.now();
+              const nyStart = new Date('2027-01-01T00:00:00+05:30').getTime();
+              const nyEnd = new Date('2027-01-02T00:00:00+05:30').getTime();
+              if (now < nyStart || now >= nyEnd) return null;
+              return (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-2 -inset-y-1 flex items-center justify-between"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF] animate-ping" />
+                  <span className="w-1 h-1 rounded-full bg-white shadow-[0_0_8px_#FFFFFF] animate-pulse -mt-4" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF] animate-ping mt-3" />
+                </span>
+              );
+            })()}
+
+            <button
+              type="button"
+              onClick={() => handleNavigateMain('home')}
+              className="relative font-display text-2xl font-extrabold tracking-wider text-white whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#00E5FF]"
+            >
+              CLUTCH<span className="text-[#00E5FF]">CARD</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsChangelogOpen(true)}
+              title="View Changelog"
+              className="relative px-2 py-0.5 rounded-md bg-[#00E5FF]/10 hover:bg-[#00E5FF]/20 border border-[#00E5FF]/35 text-[#00E5FF] text-[10px] font-bold tracking-wider uppercase transition-colors"
+            >
+              v2.3
+            </button>
+          </div>
 
           {/* Zone 2: Clean 4-Tab Nav Links (Desktop) */}
           <nav className="hidden md:flex items-center gap-7" aria-label="Main navigation">
@@ -272,12 +326,14 @@ export default function App() {
           />
         )}
 
-        {mainTab === 'tournaments' && !isBracketWorkspaceOpen && (
+                {mainTab === 'tournaments' && !isBracketWorkspaceOpen && (
           <TournamentsListView
             tournaments={tournaments}
+            currentUserId={userId}
             onOpenTournament={handleOpenTournament}
             onDeleteTournament={handleDeleteTournament}
             onCreateTournament={() => setIsCreateOpen(true)}
+            onJoinedPublicTournament={handleJoinedPublicTournament}
           />
         )}
 
@@ -392,9 +448,10 @@ export default function App() {
       </nav>
 
       {/* Modals */}
-      <CreateTournamentModal
+            <CreateTournamentModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
+        isSignedIn={Boolean(userId)}
         onCreate={handleCreateTournament}
       />
 
@@ -415,5 +472,6 @@ export default function App() {
         onOpenCard={handleOpenCard}
       />
     </div>
+    </LaunchCountdown>
   );
 }
