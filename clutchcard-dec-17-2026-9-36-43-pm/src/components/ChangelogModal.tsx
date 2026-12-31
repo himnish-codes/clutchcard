@@ -7,21 +7,22 @@ interface ChangelogModalProps {
 
 const RELEASES = [
   {
-    version: 'v2.3 — Coming Jan 1, 2027',
-    tag: 'Upcoming',
-    highlight: false,
+    version: 'v2.3 — Online Matchmaking & Open Lobbies',
+    tag: 'OUT NOW',
+    highlight: true,
     items: [
-      'Public Tournament Lobbies — host open brackets for anyone to discover & join.',
-      'Search & Filter open tournaments by game, sport, or bracket size.',
+      'Public Online Lobbies — host open brackets for anyone to discover & join.',
+      'Shareable 6-character Lobby Join Codes (e.g., CC-84X2) & optional Discord/WhatsApp Comms links.',
+      'Search & Filter Open Lobbies by game, sport, or Join Code and claim open slots in 1 tap.',
       'Unlock the Arena Challenger achievement & Contender title.',
     ],
   },
   {
     version: 'v2.2 — Player Identity & Global Leaderboard',
-    tag: 'Latest',
-    highlight: true,
+    tag: 'v2.2',
+    highlight: false,
     items: [
-      'This changelog page... ye no srsly, it came only with this update yk.',
+      'This changelog page... ye no srsly, it came only with this update.',
       'Custom PFPs (photo upload + 6 built-in gaming presets) & editable gamer bios.',
       '12 Achievements with unlockable Titles & glowing Avatar Rings.',
       'Limited-time Season 0 Pioneer (OG Tester) badge & Genesis Holo ring.',
@@ -31,7 +32,7 @@ const RELEASES = [
   },
   {
     version: 'v2.1 — Accounts & Cloud Sync',
-    tag: 'Live',
+    tag: 'v2.1',
     highlight: false,
     items: [
       'Sign in with Google, Discord, or Email via Supabase Auth.',
@@ -40,7 +41,7 @@ const RELEASES = [
   },
   {
     version: 'v1.0 — The Foundation',
-    tag: 'Launch',
+    tag: 'v1.0',
     highlight: false,
     items: [
       'Single-elimination bracket builder (4, 8, and 16 players) for any game or sport.',
